@@ -289,6 +289,89 @@ button{background:linear-gradient(135deg,#59458a,#302052)}
 .discover-actions .dislike-button{background:#615b68}
 .verified-badge{background:#e9f2ff;color:#1762a7}
 
+
+/* LOVEConnect visual refresh — cohesive mature violet UI */
+:root{
+ --lc-bg:#f5f2fa;--lc-surface:#fff;--lc-violet:#39245f;--lc-violet2:#594184;
+ --lc-text:#241d31;--lc-muted:#776f84;--lc-line:#e9e3f1;--lc-soft:#eee9f5;
+ --lc-shadow:0 8px 26px rgba(44,27,75,.09)
+}
+html,body{background:var(--lc-bg);color:var(--lc-text)}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:92px}
+header{
+ background:linear-gradient(135deg,#211536 0%,#352153 55%,#4c3471 100%);
+ padding:22px 18px 24px;box-shadow:0 8px 24px rgba(28,17,47,.2)
+}
+header h1{font-size:26px;font-weight:800;letter-spacing:-.7px}
+header h1:before{content:"LC";width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#a999c8,#76629b);font-size:13px}
+header p{color:#e5deef;margin-left:47px;font-size:13px}
+main{max-width:620px;padding:16px 13px 28px}
+.card{background:var(--lc-surface);border:1px solid rgba(74,54,105,.07);border-radius:22px;padding:17px;box-shadow:var(--lc-shadow);margin-bottom:16px}
+h2{color:var(--lc-text);font-size:21px;font-weight:800;letter-spacing:-.35px}
+h3{color:var(--lc-text);font-weight:750}
+p{line-height:1.5}
+button{background:linear-gradient(135deg,#5b467f,#39245f);border-radius:14px;font-weight:700;letter-spacing:.05px;box-shadow:0 3px 9px rgba(57,36,95,.12)}
+button:active{transform:translateY(1px) scale(.99)}
+button:disabled{box-shadow:none}
+.secondary{background:#777080}
+.light-button{background:#eee9f5;color:#493765;box-shadow:none}
+input,select,textarea{background:#fbfaff;border:1px solid #e5deee;border-radius:13px;color:var(--lc-text);padding:13px}
+input:focus,select:focus,textarea:focus{outline:2px solid #b6a8ce;outline-offset:1px}
+.explore-tabs{background:#eeeaf4;border:1px solid #e7e0ef;border-radius:16px;padding:5px;gap:5px}
+.explore-tabs button{border-radius:12px;color:#6d647b;font-weight:700}
+.explore-tabs button.active{background:#fff;color:#39245f;box-shadow:0 3px 10px rgba(42,27,69,.1)}
+.discover-heading{margin:4px 0 13px}
+.discover-heading h2{font-size:21px}
+.discover-search-button{background:#eee9f5;color:#493765;border:1px solid #e3dbea;border-radius:13px}
+#filterPanel{background:#faf8fd;border:1px solid var(--lc-line);border-radius:16px;padding:13px;margin-bottom:14px}
+.discover-card{border-radius:22px;background:#e8e2f0;box-shadow:0 9px 26px rgba(38,24,60,.16);overflow:hidden}
+.discover-card img{border-radius:22px}
+.discover-card:after{content:"";position:absolute;inset:45% 0 0;z-index:1;pointer-events:none;background:linear-gradient(transparent,rgba(19,13,29,.76))}
+.discover-card .discover-name,.discover-card .discover-info{z-index:2}
+.discover-card .discover-name{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.discover-card .discover-info{color:#f5f1fa}
+.discover-card .discover-safety{z-index:4}
+.discover-actions{gap:18px}
+.discover-actions button{width:62px;height:62px;border:3px solid #fff;box-shadow:0 5px 18px rgba(18,12,28,.22)}
+.discover-actions .like-action{background:linear-gradient(145deg,#78639e,#49336f)}
+.discover-actions .dislike-button{background:#686273}
+#vibeRoomList{gap:12px}
+#vibeRoomList .room-tile{min-height:148px;border:1px solid rgba(255,255,255,.2);border-radius:19px;box-shadow:0 7px 17px rgba(36,22,58,.13)}
+#vibeRoomList .room-tile:nth-child(1){background:linear-gradient(145deg,#766394,#46345f)}
+#vibeRoomList .room-tile:nth-child(2){background:linear-gradient(145deg,#9b896c,#66563d)}
+#vibeRoomList .room-tile:nth-child(3){background:linear-gradient(145deg,#75648f,#40315e)}
+#vibeRoomList .room-tile:nth-child(4){background:linear-gradient(145deg,#668b7d,#355c50)}
+#vibeRoomList .room-tile:nth-child(5){background:linear-gradient(145deg,#64849a,#35556b)}
+#vibeRoomList .room-tile button{background:#f7f4fb;color:#3e2b5d;border-radius:11px;box-shadow:none}
+.room-location{background:#f0ecf5;border:1px solid #e6dfed;color:#54446d;border-radius:13px;padding:11px 12px}
+#vibeRoomChat{border:1px solid var(--lc-line);padding:13px}
+#vibeRoomMessages{background:#f5f2f8;padding:12px}
+#vibeRoomMessageInput{margin-top:12px}
+.message-bubble{border-radius:17px}
+.my-message{background:#e9e3f1;color:#302444;border-bottom-right-radius:5px}
+.their-message{background:#fff;border:1px solid #ece7f1;color:#332c3e;border-bottom-left-radius:5px}
+.unread{border-left:4px solid #695487;background:#f6f2fa}
+#chatMessages{background:#f8f6fb;border-radius:15px;padding:13px}
+#chatCard,#notificationCard,#profileCard{border-radius:22px}
+.profile-details{color:var(--lc-text)}
+#profileCard .profile-details{background:#f8f6fb;border:1px solid #eee8f3}
+.verification-panel{background:#f8f7fb;border-color:#e6e0ed}
+.verification-request{background:#fff;border-color:#e9e3ef}
+.verified-badge{background:#e8f0fa;color:#285b91;border:1px solid #d7e4f3}
+.compact-like{border-bottom-color:#eee8f2}
+.compact-like .no-photo{background:#eee9f5;color:#493765}
+#appNav{background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-top:1px solid #e8e2ef;box-shadow:0 -5px 22px rgba(39,25,62,.09)}
+#appNav button{color:#786f85;border-radius:12px}
+#appNav button.active{color:#39245f;background:#eee9f5}
+#appNav button:first-line{font-size:19px}
+.empty{color:#81798d}
+small{color:#81798d}
+@media(max-width:380px){
+ main{padding-left:10px;padding-right:10px}
+ .card{padding:14px;border-radius:19px}
+ .discover-card{min-height:390px}
+}
+
 </style>
 </head>
 
