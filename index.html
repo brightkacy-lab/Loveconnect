@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VybeZing</title>
+<title>Vtriibe</title>
 <link rel="manifest" href="/Loveconnect/manifest.json">
-<meta name="theme-color" content="#e83e70">
+<meta name="theme-color" content="#352153">
 <link rel="icon" href="/Loveconnect/icons/loveconnect.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/Loveconnect/icons/loveconnect.svg">
 
@@ -378,16 +378,16 @@ small{color:#81798d}
 <body>
 
 <header>
-<h1>VybeZing</h1>
+<h1>VTRIIBE</h1>
 <p>Meet people. Make connections.</p>
-<button id="installAppBtn" class="light-button" style="display:none;max-width:230px;margin:12px auto 0" onclick="installVybeZing()">⬇️ Install VybeZing</button>
+<button id="installAppBtn" class="light-button" style="display:none;max-width:230px;margin:12px auto 0" onclick="installVtriibe()">⬇️ Install Vtriibe</button>
 <p id="installHelp" style="display:none;font-size:12px;margin:8px 0 0">To install, open your browser menu and choose Install app or Add to Home screen.</p>
 </header>
 
 <main>
 
 <div class="card" id="authCard">
-<h2>Welcome to VybeZing</h2>
+<h2>Welcome to Vtriibe</h2>
 <p>Find genuine connections in Nigeria and around the world.</p>
 <h3>Create your account</h3>
 <input id="name" placeholder="Your full name">
@@ -467,13 +467,13 @@ style="display:none" alt="My profile picture">
 
 <!-- DISCOVER -->
 <div class="card" id="discoverCard">
-<div class="explore-tabs" aria-label="Explore VybeZing">
+<div class="explore-tabs" aria-label="Explore Vtriibe">
 <button id="exploreDiscover" class="active" onclick="setExploreTab('discover')">Singles</button>
-<button id="exploreRooms" onclick="setExploreTab('rooms')">Vibe Rooms</button>
+<button id="exploreRooms" onclick="setExploreTab('rooms')">My Triibe</button>
 <button id="exploreNearby" onclick="setExploreTab('nearby')">Nearby</button>
 </div>
 <div id="roomsPreview" style="display:none">
-<h2>✨ Your Local Vibe Rooms</h2>
+<h2>✨ My Triibe · Local Vibe Rooms</h2>
 <div class="room-location" id="roomLocationLabel">📍 Checking your location...</div>
 <button class="light-button" onclick="refreshVibeLocation()">📍 Update My Location</button>
 <p id="vibeLocationHelp">Your city and state determine which rooms you can enter. Your exact GPS coordinates are never shown to members.</p>
@@ -546,7 +546,7 @@ style="display:none" alt="My profile picture">
 
 <nav id="appNav" style="display:none">
 <button id="navDiscover" onclick="showDiscover()">🏠<br>Discover</button>
-<button id="navRooms" onclick="showRoomsNav()">💬<br>Rooms</button>
+<button id="navRooms" onclick="showRoomsNav()">👥<br>My Triibe</button>
 <button id="navLikes" onclick="loadLikes()">♡<br>Likes</button>
 <button id="navMatches" onclick="loadMatches()">💕<br>Matches</button>
 <button id="navNotifications" onclick="loadNotifications()">🔔<br>Alerts</button>
@@ -644,7 +644,7 @@ async function saveDetectedVibeLocation(city,state,country){
  if(error){currentVibeLocation=old;throw error;}
  await ensureVibeRooms();
  document.getElementById("roomLocationLabel").textContent="📍 "+city+", "+state+", "+country;
- document.getElementById("vibeLocationHelp").textContent="You're seeing rooms for your current location. When you travel, VybeZing can update these rooms after detecting your new city.";
+ document.getElementById("vibeLocationHelp").textContent="You're seeing rooms for your current location. When you travel, Vtriibe can update these rooms after detecting your new city.";
  await loadVibeRooms();
 }
 
@@ -673,7 +673,7 @@ async function refreshVibeLocation(){
   catch(error){label.textContent="Location update failed: "+error.message;}
  },error=>{
   label.textContent=error.code===1
-   ?"Location permission was denied. Allow location access for VybeZing in your browser settings, then try again."
+   ?"Location permission was denied. Allow location access for Vtriibe in your browser settings, then try again."
    :"Could not get your GPS location. Check that your phone's Location setting is on and try again.";
  },{enableHighAccuracy:false,timeout:20000,maximumAge:60000});
 }
@@ -882,7 +882,7 @@ async function showProfile(){
  }
 
  if(data){
-  document.getElementById("viewName").textContent=data.full_name||"VybeZing Member";
+  document.getElementById("viewName").textContent=data.full_name||"Vtriibe Member";
   await loadVerificationStatus();
   document.getElementById("viewAge").textContent=data.age?data.age+" years old":"Age not added";
   document.getElementById("viewGender").textContent="Gender: "+(data.gender||"Not added");
@@ -967,7 +967,7 @@ async function loadAdminVerificationRequests(){
  for(const request of data){
   const {data:person}=await db.from("profiles").select("full_name,age,location").eq("id",request.user_id).maybeSingle();
   const item=document.createElement("div");item.className="verification-request";
-  const heading=document.createElement("strong");heading.textContent=person?.full_name||"VybeZing Member";
+  const heading=document.createElement("strong");heading.textContent=person?.full_name||"Vtriibe Member";
   const details=document.createElement("p");details.textContent=(person?.age?person.age+" years old":"Age not listed")+" • "+(person?.location||"Location not listed");
   const note=document.createElement("p");note.textContent=request.message||"No additional message.";
   const approve=document.createElement("button");approve.textContent="✓ Approve";approve.onclick=()=>reviewVerificationRequest(request.id,"approved");
@@ -1198,7 +1198,7 @@ async function loadBlockedMembers(){
   const row=document.createElement("div");
   row.className="compact-like";
   const name=document.createElement("strong");
-  name.textContent=person?.full_name||"VybeZing Member";
+  name.textContent=person?.full_name||"Vtriibe Member";
   const button=document.createElement("button");
   button.className="light-button";
   button.textContent="Unblock";
@@ -1333,7 +1333,7 @@ async function renderDiscover(){
 
  const name=document.createElement("h2");
  name.className="discover-name";
- name.textContent=person.full_name||"VybeZing Member";
+ name.textContent=person.full_name||"Vtriibe Member";
  if(verifiedPerson){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓ Verified";name.appendChild(badge);}
 
  const details=document.createElement("p");
@@ -1563,7 +1563,7 @@ async function loadLikes(){
   info.className="compact-like-info";
 
   const name=document.createElement("h3");
-  name.textContent=person.full_name||"VybeZing Member";
+  name.textContent=person.full_name||"Vtriibe Member";
   const {data:verifiedPerson}=await db.from("verified_members").select("user_id").eq("user_id",person.id).maybeSingle();
   if(verifiedPerson){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓ Verified";name.appendChild(badge);}
 
@@ -1646,7 +1646,7 @@ async function loadMatches(){
   info.className="compact-like-info";
 
   const name=document.createElement("h3");
-  name.textContent="💕 "+(person.full_name||"VybeZing Member");
+  name.textContent="💕 "+(person.full_name||"Vtriibe Member");
   const {data:verifiedPerson}=await db.from("verified_members").select("user_id").eq("user_id",otherId).maybeSingle();
   if(verifiedPerson){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓ Verified";name.appendChild(badge);}
   if(currentUser.id==="ea3645fa-9e94-4f39-989b-62b1e849db25"){
@@ -1744,7 +1744,7 @@ async function loadNotifications(){
 async function openChat(matchId,personName,otherId){
  currentMatchId=matchId;
  currentChatPartnerId=otherId;
- currentChatPartnerName=personName||"VybeZing Member";
+ currentChatPartnerName=personName||"Vtriibe Member";
  lastMessagesSnapshot="";
  let blockedIds;
  try{blockedIds=await getBlockedUserIds();}
@@ -1915,7 +1915,7 @@ window.addEventListener("beforeinstallprompt",event=>{
  const installButton=document.getElementById("installAppBtn");
  if(installButton)installButton.style.display="block";
 });
-async function installVybeZing(){
+async function installVtriibe(){
  if(vybeZingInstallPrompt){
   vybeZingInstallPrompt.prompt();
   await vybeZingInstallPrompt.userChoice;
