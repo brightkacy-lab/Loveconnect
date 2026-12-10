@@ -1,4 +1,4 @@
-const CACHE_NAME = "loveconnect-shell-v1";
+const CACHE_NAME = "loveconnect-shell-v2";
 const APP_SHELL = [
   "/Loveconnect/",
   "/Loveconnect/manifest.json",
