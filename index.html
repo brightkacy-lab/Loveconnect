@@ -477,8 +477,8 @@ style="display:none" alt="My profile picture">
 <div class="card" id="discoverCard">
 <div class="explore-tabs" aria-label="Explore Vtriibe">
 <button id="exploreDiscover" class="active" onclick="setExploreTab('discover')">Singles</button>
-<button id="exploreRooms" onclick="setExploreTab('rooms')">My Triibe</button>
-<button id="exploreNearby" onclick="setExploreTab('nearby')">Nearby</button>
+<button id="exploreRooms" onclick="setExploreTab('rooms')">Vibe Room</button>
+<button id="exploreMyTriibe" onclick="setExploreTab('mytriibe')">My Triibe</button>
 </div>
 <div id="roomsPreview" style="display:none">
 <h2 id="triibeSectionHeading">✨ Vibe Room</h2>
@@ -757,7 +757,7 @@ async function loadVibeRooms(){
   const subtitle=document.createElement("small");
   subtitle.textContent=room.city+", "+room.state+" • Local members";
   const join=document.createElement("button");
-  join.textContent="Join Room";
+  join.textContent="TRIIBE UP!";
   join.onclick=()=>joinVibeRoom(room);
   card.append(title,subtitle,join);
   list.appendChild(card);
