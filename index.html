@@ -372,6 +372,13 @@ small{color:#81798d}
  .discover-card{min-height:390px}
 }
 
+
+/* Vtriibe UX updates */
+#filterPanel{display:none}
+#floatingNotifications{position:fixed;top:12px;right:14px;z-index:30;width:48px;height:48px;border-radius:50%;background:#fff;color:#43245f;box-shadow:0 4px 18px #140c2c40;border:1px solid #e4d9f2;font-size:21px;padding:0;margin:0}
+#appNav button{flex:1;min-width:0}
+#exploreMyTriibe{flex:1;width:auto;margin:0;padding:11px 5px;border-radius:12px;background:transparent;color:#6e6082;font-size:13px;font-weight:700}
+#exploreMyTriibe.active{background:#fff;color:#6121a6;box-shadow:0 2px 8px #2e145b18}
 </style>
 </head>
 
@@ -383,6 +390,7 @@ small{color:#81798d}
 <button id="installAppBtn" class="light-button" style="display:none;max-width:230px;margin:12px auto 0" onclick="installVtriibe()">⬇️ Install Vtriibe</button>
 <p id="installHelp" style="display:none;font-size:12px;margin:8px 0 0">To install, open your browser menu and choose Install app or Add to Home screen.</p>
 </header>
+<button id="floatingNotifications" onclick="loadNotifications()" aria-label="Notifications" title="Notifications">🔔</button>
 
 <main>
 
@@ -473,10 +481,9 @@ style="display:none" alt="My profile picture">
 <button id="exploreNearby" onclick="setExploreTab('nearby')">Nearby</button>
 </div>
 <div id="roomsPreview" style="display:none">
-<h2>✨ My Triibe · Local Vibe Rooms</h2>
-<div class="room-location" id="roomLocationLabel">📍 Checking your location...</div>
-<button class="light-button" onclick="refreshVibeLocation()">📍 Update My Location</button>
-<p id="vibeLocationHelp">Your city and state determine which rooms you can enter. Your exact GPS coordinates are never shown to members.</p>
+<h2 id="triibeSectionHeading">✨ Vibe Room</h2>
+<div class="room-location" id="roomLocationLabel" style="display:none">📍 Checking your location...</div>
+<p id="vibeLocationHelp">Allow location access to find Vibe Rooms in your current city. Exact GPS coordinates are never shown to members.</p>
 <div id="vibeRoomList"><p class="empty">Finding rooms near you...</p></div>
 <div id="vibeRoomChat" style="display:none">
 <button class="light-button" onclick="closeVibeRoom()">← Back to rooms</button>
@@ -547,9 +554,7 @@ style="display:none" alt="My profile picture">
 <nav id="appNav" style="display:none">
 <button id="navDiscover" onclick="showDiscover()">🏠<br>Discover</button>
 <button id="navRooms" onclick="showRoomsNav()">👥<br>My Triibe</button>
-<button id="navLikes" onclick="loadLikes()">♡<br>Likes</button>
-<button id="navMatches" onclick="loadMatches()">💕<br>Matches</button>
-<button id="navNotifications" onclick="loadNotifications()">🔔<br>Alerts</button>
+<button id="navChats" onclick="loadMatches()">💬<br>Chats</button>
 <button id="navProfile" onclick="showMyProfile()">👤<br>Profile</button>
 </nav>
 
@@ -596,15 +601,19 @@ let currentVibeLocation=null;
 
 async function setExploreTab(tab){
  const rooms=tab==="rooms";
+ const mytriibe=tab==="mytriibe";
  const nearby=tab==="nearby";
- document.getElementById("roomsPreview").style.display=rooms?"block":"none";
- document.getElementById("singlesExplore").style.display=rooms?"none":"block";
- ["discover","rooms","nearby"].forEach(name=>{
+ document.getElementById("roomsPreview").style.display=(rooms||mytriibe)?"block":"none";
+ document.getElementById("singlesExplore").style.display=(rooms||mytriibe)?"none":"block";
+ ["discover","rooms","mytriibe","nearby"].forEach(name=>{
   const button=document.getElementById("explore"+name.charAt(0).toUpperCase()+name.slice(1));
   if(button)button.classList.toggle("active",name===tab);
  });
- if(rooms){
+ if(rooms||mytriibe){
   document.getElementById("filterPanel").style.display="none";
+  document.getElementById("triibeSectionHeading").textContent=rooms?"✨ Vibe Room":"👥 My Triibe";
+  document.getElementById("vibeRoomList").style.display=rooms?"block":"none";
+  if(mytriibe){document.getElementById("vibeRoomList").innerHTML="<p class=empty>Your My Triibe circles will live here — invite people you like or already chat with to your private group calls.</p>";}
   await refreshVibeLocation();
  }else{
   stopVibeLocationWatch();
@@ -1244,7 +1253,8 @@ function showRoomsNav(){
 function showDiscover(){
  showOnly("discoverCard");
  setActiveNav("navDiscover");
- document.getElementById("filterPanel").style.display="block";
+ document.getElementById("filterPanel").style.display="none";
+ const filterButton=document.getElementById("toggleSearchButton");if(filterButton)filterButton.setAttribute("aria-expanded","false");
  loadDiscover();
 }
 
@@ -1254,7 +1264,6 @@ async function loadDiscover(){
  if(!currentUser){list.textContent="Please log in first.";return;}
 
  list.innerHTML='<p class="empty">Finding members...</p>';
- document.getElementById("filterPanel").style.display="block";
 
  let query=db.from("profiles")
   .select("id,full_name,age,gender,location,bio,interests,avatar_url,last_seen_at")
@@ -1592,7 +1601,7 @@ async function loadLikes(){
 
 async function loadMatches(){
  showOnly("discoverCard");
- setActiveNav("navMatches");
+ setActiveNav("navChats");
  document.getElementById("filterPanel").style.display="none";
  document.getElementById("undoArea").style.display="none";
 
@@ -1679,7 +1688,7 @@ async function loadMatches(){
 
 async function loadNotifications(){
  showOnly("notificationCard");
- setActiveNav("navNotifications");
+ setActiveNav("navDiscover");
 
  const list=document.getElementById("notificationList");
 
