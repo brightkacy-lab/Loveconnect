@@ -1,14 +1,14 @@
 {
   "id": "/Loveconnect/",
-  "name": "VybeZing",
-  "short_name": "VybeZing",
+  "name": "Vtriibe",
+  "short_name": "Vtriibe",
   "description": "Meet people. Make genuine connections.",
   "start_url": "/Loveconnect/",
   "scope": "/Loveconnect/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f7f5fc",
-  "theme_color": "#432080",
+  "theme_color": "#352153",
   "icons": [
     {
       "src": "/Loveconnect/icons/loveconnect.svg",
