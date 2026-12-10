@@ -428,6 +428,12 @@ small{color:#81798d}
 .encounter-undo{font-size:38px}
 @media(max-width:420px){.encounter-card{height:70vh;min-height:470px}.encounter-action{width:68px;height:68px;font-size:38px}}
 
+
+/* Vtriibe Badoo-inspired chat directory */
+#chatsListCard{display:none;background:#fff;padding:18px 16px;min-height:65vh}
+.vtriibe-chat-header{display:flex;align-items:center;justify-content:space-between}.vtriibe-chat-header h2{margin:4px 0 18px;font-size:27px}
+.vtriibe-chat-actions{display:flex;align-items:center;gap:16px}.chat-activity{font-size:30px;color:#6b6372}.chat-bell{position:relative;border:0;background:transparent;font-size:25px;width:42px;padding:4px}.chat-bell span{display:none;position:absolute;right:5px;top:3px;width:9px;height:9px;border-radius:50%;background:#d71942}
+.chat-strip-title,.chat-messages-heading h3{font-size:16px;margin:10px 0 14px}.chat-people-strip{display:flex;gap:14px;overflow-x:auto;padding:2px 0 18px;min-height:96px}.chat-person-chip{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:64px;font-size:12px;color:#282331}.chat-person-chip img,.chat-person-placeholder{width:62px;height:62px;border-radius:50%;object-fit:cover;background:#eee8f5;display:grid;place-items:center;font-size:25px}.chat-messages-heading{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.chat-messages-heading label{font-size:13px;color:#555;display:flex;align-items:center;gap:6px}.chat-messages-heading select{border:0;background:#f4f0f7;border-radius:8px;padding:7px;color:#443450}.chat-favourite{border:0!important;background:transparent!important;color:#777!important;font-size:24px!important;width:34px!important;padding:3px!important;margin:0!important;flex-shrink:0}
 </style>
 </head>
 
@@ -578,6 +584,21 @@ style="display:none" alt="My profile picture">
 <button class="undo-button" onclick="undoDislike()">↩️ Undo Last Dislike</button>
 </div>
 </div>
+</div>
+
+<!-- CHAT DIRECTORY -->
+<div class="card" id="chatsListCard">
+ <div class="vtriibe-chat-header">
+  <h2>Chats</h2>
+  <div class="vtriibe-chat-actions">
+   <span class="chat-activity" title="Your chat activity">◴</span>
+   <button class="chat-bell" onclick="loadNotifications()" aria-label="Notifications">🔔<span id="chatBellDot"></span></button>
+  </div>
+ </div>
+ <h3 class="chat-strip-title">Likes and matches</h3>
+ <div id="chatPeopleStrip" class="chat-people-strip"><p class="empty">Loading people...</p></div>
+ <div class="chat-messages-heading"><h3>Messages</h3><label>Sort by <select id="chatSort" onchange="renderChatDirectory()"><option value="recent">Recent</option><option value="name">Name</option><option value="favorites">Favourites</option></select></label></div>
+ <div id="chatDirectoryList"><p class="empty">Loading chats...</p></div>
 </div>
 
 <!-- NOTIFICATIONS -->
@@ -869,7 +890,7 @@ async function sendVibeRoomMessage(){
 }
 
 function showOnly(section){
- const sections=["authCard","profileCard","discoverCard","notificationCard","chatCard"];
+ const sections=["authCard","profileCard","discoverCard","chatsListCard","notificationCard","chatCard"];
  sections.forEach(id=>{
   document.getElementById(id).style.display=id===section?"block":"none";
  });
@@ -1566,47 +1587,76 @@ async function loadLikes(){
  }
 }
 
+let chatDirectoryCache=[];
+function chatFavouriteKey(){return "vtriibe_favourites_"+(currentUser?.id||"guest");}
+function getChatFavourites(){try{return JSON.parse(localStorage.getItem(chatFavouriteKey())||"[]");}catch(e){return [];}}
+function toggleChatFavourite(id){const fav=getChatFavourites();const next=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];localStorage.setItem(chatFavouriteKey(),JSON.stringify(next));renderChatDirectory();}
+function renderChatDirectory(){
+ const list=document.getElementById("chatDirectoryList");if(!list)return;
+ const sort=document.getElementById("chatSort")?.value||"recent";const fav=getChatFavourites();
+ let items=[...chatDirectoryCache];
+ if(sort==="name")items.sort((a,b)=>(a.person.full_name||"").localeCompare(b.person.full_name||""));
+ else if(sort==="favorites")items=items.filter(x=>fav.includes(x.otherId));
+ else items.sort((a,b)=>new Date(b.lastMessage?.created_at||b.match.created_at||0)-new Date(a.lastMessage?.created_at||a.match.created_at||0));
+ list.replaceChildren();
+ if(!items.length){list.innerHTML='<p class="empty">'+(sort==="favorites"?"No favourite chats yet. Tap a star to save one.":"No chats yet. Match with someone to start chatting! ❤️")+'</p>';return;}
+ items.forEach(({match,otherId,person,lastMessage})=>{
+  const row=document.createElement("div");row.className="whatsapp-chat-row";
+  const open=()=>openChat(match.id,person.full_name,otherId);row.onclick=open;
+  row.setAttribute("role","button");row.tabIndex=0;row.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
+  if(person.avatar_url){const photo=document.createElement("img");photo.src=person.avatar_url;photo.alt="";photo.loading="lazy";row.appendChild(photo);}
+  else{const ph=document.createElement("div");ph.className="no-photo";ph.textContent="👤";row.appendChild(ph);}
+  const info=document.createElement("div");info.className="whatsapp-chat-info";
+  const line=document.createElement("div");line.className="whatsapp-chat-name-line";
+  const name=document.createElement("strong");name.textContent=person.full_name||"Vtriibe Member";
+  const time=document.createElement("small");time.textContent=lastMessage?.created_at?new Date(lastMessage.created_at).toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit"}):"";
+  line.append(name,time);
+  const preview=document.createElement("p");preview.className="whatsapp-last-message";preview.textContent=lastMessage?.content||"Say hello 👋";
+  info.append(line,preview);
+  const star=document.createElement("button");star.className="chat-favourite";star.type="button";star.textContent=fav.includes(otherId)?"★":"☆";star.setAttribute("aria-label","Favourite chat");star.onclick=e=>{e.stopPropagation();toggleChatFavourite(otherId);};
+  row.append(info,star);list.appendChild(row);
+ });
+}
 async function loadMatches(){
- showOnly("discoverCard");
- setActiveNav("navChats");
- document.getElementById("filterPanel").style.display="none";
- document.getElementById("undoArea").style.display="none";
- const list=document.getElementById("discoverList");
- if(!currentUser){list.textContent="Please log in first.";return;}
- list.innerHTML='<p class="empty">Loading chats...</p>';
+ showOnly("chatsListCard");setActiveNav("navChats");
+ if(!currentUser){document.getElementById("chatDirectoryList").textContent="Please log in first.";return;}
+ const list=document.getElementById("chatDirectoryList");list.innerHTML='<p class="empty">Loading chats...</p>';
  try{
-  const results=await Promise.all([
+  const [blockedIds,matchesResult,likesResult,notificationsResult]=await Promise.all([
    getBlockedUserIds(),
-   db.from("matches").select("*").or("user1_id.eq."+currentUser.id+",user2_id.eq."+currentUser.id)
+   db.from("matches").select("*").or("user1_id.eq."+currentUser.id+",user2_id.eq."+currentUser.id),
+   db.from("likes").select("liker_id").eq("liked_id",currentUser.id),
+   db.from("notifications").select("id").eq("recipient_id",currentUser.id).eq("is_read",false).limit(1)
   ]);
-  const blockedIds=results[0], matchesResult=results[1];
   if(matchesResult.error)throw matchesResult.error;
+  if(likesResult.error)throw likesResult.error;
+  const dot=document.getElementById("chatBellDot");if(dot)dot.style.display=notificationsResult.data?.length?"block":"none";
   const matches=matchesResult.data||[];
-  const available=matches.filter(match=>{const otherId=match.user1_id===currentUser.id?match.user2_id:match.user1_id;return !blockedIds.includes(otherId);});
-  if(!available.length){list.innerHTML='<p class="empty">No chats yet. Match with someone to start chatting! ❤️</p>';return;}
-  const chatData=await Promise.all(available.map(async match=>{
+  const usable=matches.filter(m=>!blockedIds.includes(m.user1_id===currentUser.id?m.user2_id:m.user1_id));
+  const chatData=await Promise.all(usable.map(async match=>{
    const otherId=match.user1_id===currentUser.id?match.user2_id:match.user1_id;
-   const results=await Promise.all([
-    db.from("profiles").select("full_name,avatar_url").eq("id",otherId).maybeSingle(),
+   const [p,msg]=await Promise.all([
+    db.from("profiles").select("id,full_name,avatar_url,last_seen_at").eq("id",otherId).maybeSingle(),
     db.from("messages").select("content,created_at,sender_id").eq("match_id",match.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
    ]);
-   return {match,otherId,person:results[0].data,lastMessage:results[1].data};
+   return {match,otherId,person:p.data,lastMessage:msg.data};
   }));
-  list.replaceChildren();
-  chatData.filter(item=>item.person).sort((a,b)=>new Date(b.lastMessage?.created_at||b.match.created_at||0)-new Date(a.lastMessage?.created_at||a.match.created_at||0)).forEach(({match,otherId,person,lastMessage})=>{
-   const row=document.createElement("div");row.className="whatsapp-chat-row";row.setAttribute("role","button");row.tabIndex=0;
-   const open=()=>openChat(match.id,person.full_name,otherId);row.onclick=open;row.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
-   if(person.avatar_url){const photo=document.createElement("img");photo.src=person.avatar_url;photo.alt="";photo.loading="lazy";row.appendChild(photo);}
-   else{const placeholder=document.createElement("div");placeholder.className="no-photo";placeholder.textContent="👤";row.appendChild(placeholder);}
-   const info=document.createElement("div");info.className="compact-like-info whatsapp-chat-info";
-   const line=document.createElement("div");line.className="whatsapp-chat-name-line";
-   const name=document.createElement("strong");name.textContent=person.full_name||"Vtriibe Member";
-   const time=document.createElement("small");time.textContent=lastMessage?.created_at?new Date(lastMessage.created_at).toLocaleTimeString("en-NG",{hour:"2-digit",minute:"2-digit"}):"";
-   line.append(name,time);
-   const preview=document.createElement("p");preview.className="whatsapp-last-message";preview.textContent=lastMessage?.content||"Say hello 👋";
-   info.append(line,preview);row.appendChild(info);list.appendChild(row);
-  });
-  if(!list.children.length)list.innerHTML='<p class="empty">No chats yet. Match with someone to start chatting! ❤️</p>';
+  chatDirectoryCache=chatData.filter(x=>x.person);
+  const strip=document.getElementById("chatPeopleStrip");strip.replaceChildren();
+  const peopleMap=new Map();
+  for(const liker of (likesResult.data||[])){if(!blockedIds.includes(liker.liker_id))peopleMap.set(liker.liker_id,{id:liker.liker_id,label:"Liked you"});}
+  chatDirectoryCache.forEach(x=>peopleMap.set(x.otherId,{id:x.otherId,label:"Match"}));
+  const people=[...peopleMap.values()];
+  if(!people.length)strip.innerHTML='<p class="empty">Your likes and matches will appear here.</p>';
+  else for(const person of people.slice(0,24)){
+   const {data:p}=await db.from("profiles").select("full_name,avatar_url").eq("id",person.id).maybeSingle();if(!p)continue;
+   const item=document.createElement("button");item.className="chat-person-chip";item.type="button";
+   if(p.avatar_url){const im=document.createElement("img");im.src=p.avatar_url;im.alt="";item.appendChild(im);}else{const ph=document.createElement("span");ph.className="chat-person-placeholder";ph.textContent="👤";item.appendChild(ph);}
+   const label=document.createElement("span");label.textContent=p.full_name||person.label;item.appendChild(label);
+   item.onclick=()=>{const existing=chatDirectoryCache.find(x=>x.otherId===person.id);if(existing)openChat(existing.match.id,existing.person.full_name,existing.otherId);else loadLikes();};
+   strip.appendChild(item);
+  }
+  renderChatDirectory();
  }catch(error){list.textContent="Unable to load chats: "+error.message;}
 }
 
