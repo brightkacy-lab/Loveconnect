@@ -379,6 +379,11 @@ small{color:#81798d}
 #appNav button{flex:1;min-width:0}
 #exploreMyTriibe{flex:1;width:auto;margin:0;padding:11px 5px;border-radius:12px;background:transparent;color:#6e6082;font-size:13px;font-weight:700}
 #exploreMyTriibe.active{background:#fff;color:#6121a6;box-shadow:0 2px 8px #2e145b18}
+
+.explore-tabs{display:none!important}
+.triibe-inner-tabs{display:flex;gap:8px;background:#eee8f5;padding:6px;border-radius:15px;margin:0 0 16px}
+.triibe-inner-tabs button{flex:1;border:0;border-radius:12px;padding:13px 6px;font-weight:800;background:transparent;color:#6d5c81}
+.triibe-inner-tabs button.active{background:#fff;color:#51218b;box-shadow:0 2px 8px #28104420}
 </style>
 </head>
 
@@ -481,7 +486,7 @@ style="display:none" alt="My profile picture">
 <button id="exploreMyTriibe" onclick="setExploreTab('mytriibe')">My Triibe</button>
 </div>
 <div id="roomsPreview" style="display:none">
-<h2 id="triibeSectionHeading">✨ Vibe Room</h2>
+<div class="triibe-inner-tabs"><button id="triibeUpTab" class="active" onclick="setExploreTab(\'rooms\')">TRIIBE UP</button><button id="myTriibeTab" onclick="setExploreTab(\'mytriibe\')">MY TRIBE</button></div>\n<h2 id="triibeSectionHeading">✨ Vibe Room</h2>
 <div class="room-location" id="roomLocationLabel" style="display:none">📍 Checking your location...</div>
 <p id="vibeLocationHelp">Allow location access to find Vibe Rooms in your current city. Exact GPS coordinates are never shown to members.</p>
 <div id="vibeRoomList"><p class="empty">Finding rooms near you...</p></div>
@@ -546,7 +551,7 @@ style="display:none" alt="My profile picture">
 <button onclick="sendMessage()">Send Message ❤️</button>
 <button class="light-button" onclick="blockChatPartner()">🚫 Block Member</button>
 <button class="light-button" onclick="reportChatPartner()">⚑ Report Member</button>
-<button class="secondary" onclick="backToMatches()">Back to Matches</button>
+<button class="secondary" onclick="backToMatches()">← Back to Chats</button>
 </div>
 
 </main>
@@ -1769,7 +1774,7 @@ async function openChat(matchId,personName,otherId){
  }
 
  showOnly("chatCard");
- document.getElementById("chatTitle").textContent="💬 Chat with "+personName;
+ document.getElementById("chatTitle").textContent=personName||"Vtriibe Member";
 
  const input=document.getElementById("chatInput");
 
