@@ -1643,12 +1643,17 @@ async function loadMatches(){
   }));
   chatDirectoryCache=chatData.filter(x=>x.person);
   const strip=document.getElementById("chatPeopleStrip");strip.replaceChildren();
+  const likedIds=[...new Set((likesResult.data||[]).map(x=>x.liker_id))].filter(id=>!blockedIds.includes(id));
+  const likesChip=document.createElement("button");likesChip.type="button";likesChip.className="chat-person-chip chat-likes-chip";
+  const likesAvatar=document.createElement("span");likesAvatar.className="chat-person-placeholder chat-likes-avatar";likesAvatar.textContent="♥";
+  const likesCount=document.createElement("b");likesCount.className="chat-likes-count";likesCount.textContent=String(likedIds.length);
+  likesAvatar.appendChild(likesCount);likesChip.append(likesAvatar,document.createElement("span"));likesChip.lastChild.textContent="Likes";
+  likesChip.onclick=()=>loadLikes();strip.appendChild(likesChip);
   const peopleMap=new Map();
   for(const liker of (likesResult.data||[])){if(!blockedIds.includes(liker.liker_id))peopleMap.set(liker.liker_id,{id:liker.liker_id,label:"Liked you"});}
   chatDirectoryCache.forEach(x=>peopleMap.set(x.otherId,{id:x.otherId,label:"Match"}));
   const people=[...peopleMap.values()];
-  if(!people.length)strip.innerHTML='<p class="empty">Your likes and matches will appear here.</p>';
-  else for(const person of people.slice(0,24)){
+  for(const person of people.slice(0,24)){
    const {data:p}=await db.from("profiles").select("full_name,avatar_url").eq("id",person.id).maybeSingle();if(!p)continue;
    const item=document.createElement("button");item.className="chat-person-chip";item.type="button";
    if(p.avatar_url){const im=document.createElement("img");im.src=p.avatar_url;im.alt="";item.appendChild(im);}else{const ph=document.createElement("span");ph.className="chat-person-placeholder";ph.textContent="👤";item.appendChild(ph);}
@@ -1919,3 +1924,9 @@ checkLogin();
 
 </body>
 </html>
+
+<style>
+.chat-likes-avatar{position:relative!important;border:2px solid #b51d3b!important;color:#fff!important;background:#b51d3b!important;font-size:26px!important}
+.chat-likes-count{position:absolute;right:-5px;bottom:-2px;background:#b51d3b;color:#fff;border:2px solid #fff;border-radius:20px;padding:1px 6px;font-size:11px;line-height:18px}
+.chat-likes-chip .chat-likes-avatar{box-shadow:0 0 0 2px #fff,0 0 0 4px #b51d3b}
+</style>
