@@ -400,6 +400,34 @@ small{color:#81798d}
 .whatsapp-chat-name-line small{flex-shrink:0;color:#8a8292;font-size:11px}
 .whatsapp-last-message{margin:3px 0 0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px!important;color:#817987!important}
 .triibe-inner-tabs button{font-size:14px}
+
+/* Encounter screen: full-bleed swipe profile inspired by the supplied reference */
+#singlesExplore>.discover-heading{padding:4px 4px 14px;align-items:center}
+#singlesExplore>.discover-heading h2{font-size:28px;color:#171717;margin:0}
+#singlesExplore>.discover-heading h2:before{content:"Encounters";font-size:28px}
+#singlesExplore>.discover-heading h2{font-size:0}
+#singlesExplore>.discover-heading h2:before{font-size:28px}
+#singlesExplore .discover-instructions{display:none}
+#discoverCard{padding:14px;background:#fff;border-radius:0;box-shadow:none}
+#discoverList{width:100%}
+.encounter-card{position:relative;width:100%;height:min(72vh,780px);min-height:510px;border-radius:20px;overflow:hidden;background:#202020;box-shadow:0 3px 12px #0002;touch-action:pan-y}
+.encounter-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.encounter-no-photo{display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;color:#fff;background:linear-gradient(145deg,#51416e,#17151d)}
+.encounter-shade{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background:linear-gradient(180deg,#0008 0%,transparent 24%,transparent 60%,#0009 100%)}
+.encounter-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;color:#fff}
+.encounter-identity{display:flex;flex-direction:column;gap:8px}
+.encounter-name{font-size:24px;font-weight:800;text-shadow:0 1px 5px #0008}
+.encounter-verified{display:inline-flex;margin-left:8px;width:23px;height:23px;align-items:center;justify-content:center;border-radius:50%;background:#1687d9;color:white;font-size:15px;vertical-align:middle}
+.encounter-meta{display:inline-flex;align-self:flex-start;padding:7px 12px;border-radius:20px;background:#ffffffed;color:#222;font-size:13px;font-weight:700}
+.encounter-more{width:42px;height:42px;margin:0;padding:0;border-radius:50%;background:#ffffff18;color:white;font-size:22px;letter-spacing:2px}
+.encounter-menu{position:absolute;right:0;top:46px;z-index:4;padding:8px;background:#fff;border-radius:12px;box-shadow:0 4px 18px #0004}
+.encounter-menu[hidden]{display:none}
+.encounter-menu button{display:block;margin:3px 0;padding:9px 14px;background:#f1edf5;color:#30253d}
+.encounter-actions{display:flex;justify-content:center;align-items:center;gap:22px;padding:0 0 4px}
+.encounter-action{display:flex;align-items:center;justify-content:center;width:76px;height:76px;margin:0;padding:0;border-radius:50%;background:#fff;color:#111;font-size:42px;font-weight:700;box-shadow:0 3px 12px #0002}
+.encounter-undo{font-size:38px}
+@media(max-width:420px){.encounter-card{height:70vh;min-height:470px}.encounter-action{width:68px;height:68px;font-size:38px}}
+
 </style>
 </head>
 
@@ -1339,137 +1367,53 @@ function toggleDiscoverSearch(){
 async function renderDiscover(){
  const list=document.getElementById("discoverList");
  list.replaceChildren();
-
  if(discoverPeople.length===0){
   list.innerHTML='<p class="empty">No more members found. Try changing your filters or come back later. ❤️</p>';
   return;
  }
-
  const person=discoverPeople[0];
  const {data:verifiedPerson}=await db.from("verified_members").select("user_id").eq("user_id",person.id).maybeSingle();
  const card=document.createElement("div");
- card.className="discover-card";
+ card.className="encounter-card";
  card.id="swipeCard";
-
  if(person.avatar_url){
   const photo=document.createElement("img");
-  photo.src=person.avatar_url;
-  photo.alt="Profile photo";
-  card.appendChild(photo);
+  photo.src=person.avatar_url;photo.alt="Profile photo of "+(person.full_name||"Vtriibe member");
+  photo.className="encounter-photo";card.appendChild(photo);
  }else{
   const placeholder=document.createElement("div");
-  placeholder.className="no-photo";
-  placeholder.textContent="❤️";
+  placeholder.className="encounter-photo encounter-no-photo";
+  placeholder.textContent="Add a profile photo to make your profile stand out";
   card.appendChild(placeholder);
  }
-
- const name=document.createElement("h2");
- name.className="discover-name";
- name.textContent=person.full_name||"Vtriibe Member";
- if(verifiedPerson){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓ Verified";name.appendChild(badge);}
-
- const details=document.createElement("p");
- details.className="discover-info";
- details.textContent=(person.age?person.age+" years old":"Age not added")
-  +" • "+(person.gender||"Gender not added");
-
- const place=document.createElement("p");
- place.className="discover-info";
- place.textContent="📍 "+(person.location||"Location not added");
-
- const bio=document.createElement("p");
- bio.textContent=person.bio||"No bio added yet.";
-
- const interests=document.createElement("p");
- interests.textContent="Interests: "+(person.interests||[]).join(", ");
-
- const status=document.createElement("p");
- status.className="status";
-
- const lastSeen=person.last_seen_at?new Date(person.last_seen_at).getTime():0;
- const online=lastSeen>0&&Date.now()-lastSeen<120000;
- status.innerHTML=online
-  ?'<span class="online-dot"></span>Online'
-  :'<span class="offline-dot"></span>Offline';
-
- const safetyActions=document.createElement("div");
- safetyActions.className="discover-safety";
- safetyActions.style.position="relative";
- safetyActions.style.display="flex";
- safetyActions.style.justifyContent="flex-end";
- safetyActions.style.margin="8px 0";
- const moreButton=document.createElement("button");
- moreButton.className="light-button";
- moreButton.textContent="⋯ More";
- moreButton.setAttribute("aria-label","More profile actions");
- moreButton.setAttribute("aria-expanded","false");
- const safetyMenu=document.createElement("div");
- safetyMenu.style.display="none";
- safetyMenu.style.flexDirection="column";
- safetyMenu.style.gap="6px";
- safetyMenu.style.position="absolute";
- safetyMenu.style.right="0";
- safetyMenu.style.top="100%";
- safetyMenu.style.zIndex="5";
- safetyMenu.style.padding="8px";
- safetyMenu.style.background="white";
- safetyMenu.style.border="1px solid #ddd";
- safetyMenu.style.borderRadius="10px";
- safetyMenu.style.boxShadow="0 4px 12px rgba(0,0,0,.15)";
- const blockButton=document.createElement("button");
- blockButton.className="light-button";
- blockButton.textContent="🚫 Block";
- blockButton.onclick=()=>blockPerson(person.id,person.full_name);
- const reportButton=document.createElement("button");
- reportButton.className="light-button";
- reportButton.textContent="⚑ Report";
- reportButton.onclick=()=>reportPerson(person.id,person.full_name);
- moreButton.onclick=()=>{
-  const opening=safetyMenu.style.display==="none";
-  safetyMenu.style.display=opening?"flex":"none";
-  moreButton.setAttribute("aria-expanded",String(opening));
- };
- safetyMenu.append(blockButton,reportButton);
- safetyActions.append(moreButton,safetyMenu);
- 
- const actions=document.createElement("div");
- actions.className="discover-actions";
-
- const dislike=document.createElement("button");
- dislike.className="dislike-button";
- dislike.textContent="💔";
- dislike.title="Dislike";
- dislike.onclick=()=>dislikePerson();
-
- const like=document.createElement("button");
- like.className="like-action";
- like.textContent="❤️";
- like.title="Like";
- like.onclick=()=>likePerson(person.id,like);
-
- actions.append(dislike,like);
- card.append(name,details,safetyActions,actions);
- list.appendChild(card);
-
- card.addEventListener("pointerdown",event=>{
-  swipeStartX=event.clientX;
-  swipeStartY=event.clientY;
- });
-
+ const shade=document.createElement("div");shade.className="encounter-shade";
+ const top=document.createElement("div");top.className="encounter-top";
+ const identity=document.createElement("div");identity.className="encounter-identity";
+ const name=document.createElement("div");name.className="encounter-name";
+ name.textContent=(person.full_name||"Vtriibe Member")+(person.age?", "+person.age:"");
+ if(verifiedPerson){const badge=document.createElement("span");badge.className="encounter-verified";badge.textContent="✓";name.appendChild(badge);}
+ const meta=document.createElement("div");meta.className="encounter-meta";
+ meta.textContent=person.location||"Location not added";
+ identity.append(name,meta);
+ const more=document.createElement("button");more.type="button";more.className="encounter-more";more.textContent="•••";more.setAttribute("aria-label","Profile safety options");
+ const menu=document.createElement("div");menu.className="encounter-menu";menu.hidden=true;
+ const block=document.createElement("button");block.textContent="Block";block.onclick=()=>blockPerson(person.id,person.full_name);
+ const report=document.createElement("button");report.textContent="Report";report.onclick=()=>reportPerson(person.id,person.full_name);
+ menu.append(block,report);more.onclick=()=>{menu.hidden=!menu.hidden;};
+ top.append(identity,more);top.appendChild(menu);
+ const actions=document.createElement("div");actions.className="encounter-actions";
+ const dislike=document.createElement("button");dislike.className="encounter-action";dislike.textContent="×";dislike.title="Pass";dislike.onclick=()=>dislikePerson();
+ const undo=document.createElement("button");undo.className="encounter-action encounter-undo";undo.textContent="↶";undo.title="Undo last pass";undo.onclick=()=>undoDislike();
+ const like=document.createElement("button");like.className="encounter-action";like.textContent="♥";like.title="Like";like.onclick=()=>likePerson(person.id,like);
+ actions.append(dislike,undo,like);
+ shade.append(top,actions);card.appendChild(shade);list.appendChild(card);
+ card.addEventListener("pointerdown",event=>{swipeStartX=event.clientX;swipeStartY=event.clientY;});
  card.addEventListener("pointerup",event=>{
-  const diffX=event.clientX-swipeStartX;
-  const diffY=event.clientY-swipeStartY;
-
-  if(Math.abs(diffX)>80&&Math.abs(diffX)>Math.abs(diffY)){
-   if(diffX>0){
-    likePerson(person.id,like);
-   }else{
-    dislikePerson();
-   }
-  }
+  if(event.target.closest("button"))return;
+  const dx=event.clientX-swipeStartX,dy=event.clientY-swipeStartY;
+  if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)){if(dx>0)likePerson(person.id,like);else dislikePerson();}
  });
 }
-
 function updateUndoButton(){
  document.getElementById("undoArea").style.display=
   lastDislikedPerson?"block":"none";
