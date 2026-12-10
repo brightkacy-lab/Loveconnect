@@ -621,7 +621,7 @@ let vibeRoomRefreshTimer=null;
 let vibeLocationWatchId=null;
 let currentVibeLocation=null;
 
-async async function setExploreTab(tab){
+async function setExploreTab(tab){
  const rooms=tab==="rooms";
  const mytriibe=tab==="mytriibe";
  const nearby=tab==="nearby";
@@ -663,7 +663,7 @@ function cleanPlace(value){
  return String(value||"").trim().replace(/\\s+/g," ");
 }
 
-async async function saveDetectedVibeLocation(city,state,country){
+async function saveDetectedVibeLocation(city,state,country){
  city=cleanPlace(city);state=cleanPlace(state);country=cleanPlace(country);
  if(!city||!state||!country)throw new Error("GPS could not identify your city, state and country. Please try again outdoors or check your location settings.");
  const next={city,state,country};
@@ -679,7 +679,7 @@ async async function saveDetectedVibeLocation(city,state,country){
  await loadVibeRooms();
 }
 
-async async function detectVibeLocation(position){
+async function detectVibeLocation(position){
  const lat=position.coords.latitude;
  const lon=position.coords.longitude;
  const response=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&localityLanguage=en");
@@ -691,7 +691,7 @@ async async function detectVibeLocation(position){
  await saveDetectedVibeLocation(city,state,country);
 }
 
-async async function refreshVibeLocation(){
+async function refreshVibeLocation(){
  if(!currentUser)return;
  const label=document.getElementById("roomLocationLabel");
  label.textContent="📍 Detecting your location...";
@@ -741,7 +741,7 @@ const defaultVibeRooms=[
  {name:"Music Lovers",category:"🎵"}
 ];
 
-async async function ensureVibeRooms(){
+async function ensureVibeRooms(){
  if(!currentVibeLocation)return;
  const loc=currentVibeLocation;
  const {data:existing,error}=await db.from("vibe_rooms").select("name")
@@ -759,7 +759,7 @@ async async function ensureVibeRooms(){
  }
 }
 
-async async function loadVibeRooms(){
+async function loadVibeRooms(){
  const list=document.getElementById("vibeRoomList");
  if(!currentVibeLocation){list.textContent="Please allow GPS access to find your local rooms.";return;}
  list.innerHTML='<p class="empty">Loading your local rooms...</p>';
@@ -786,7 +786,7 @@ async async function loadVibeRooms(){
  }
 }
 
-async async function joinVibeRoom(room){
+async function joinVibeRoom(room){
  if(!currentUser)return;
  const {error}=await db.from("vibe_room_members").upsert({
   room_id:room.id,user_id:currentUser.id
@@ -810,7 +810,7 @@ function closeVibeRoom(){
  if(list)list.style.display="block";
 }
 
-async async function loadVibeRoomMessages(){
+async function loadVibeRoomMessages(){
  if(!activeVibeRoomId)return;
  const box=document.getElementById("vibeRoomMessages");
  const {data,error}=await db.from("vibe_room_messages").select("id,user_id,content,created_at")
@@ -827,7 +827,7 @@ async async function loadVibeRoomMessages(){
  box.scrollTop=box.scrollHeight;
 }
 
-async async function sendVibeRoomMessage(){
+async function sendVibeRoomMessage(){
  const input=document.getElementById("vibeRoomMessageInput");
  const content=input.value.trim();
  if(!content||!activeVibeRoomId||!currentUser)return;
@@ -855,7 +855,7 @@ function setActiveNav(id){
  if(selected)selected.classList.add("active");
 }
 
-async async function register(){
+async function register(){
  const name=document.getElementById("name").value.trim();
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
@@ -884,7 +884,7 @@ async async function register(){
  }
 }
 
-async async function login(){
+async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const message=document.getElementById("message");
@@ -898,7 +898,7 @@ async async function login(){
  await startPresence();
 }
 
-async async function showProfile(){
+async function showProfile(){
  showOnly("profileCard");
  setActiveNav("navProfile");
 
@@ -946,7 +946,7 @@ async async function showProfile(){
  }
 }
 
-async async function loadVerificationStatus(){
+async function loadVerificationStatus(){
  const adminId="ea3645fa-9e94-4f39-989b-62b1e849db25";
  const isAdmin=currentUser?.id===adminId;
  const memberPanel=document.getElementById("memberVerificationPanel");
@@ -978,7 +978,7 @@ async async function loadVerificationStatus(){
  if(isAdmin)await loadAdminVerificationRequests();
 }
 
-async async function submitVerificationRequest(){
+async function submitVerificationRequest(){
  const button=document.getElementById("verificationRequestButton");
  const message=document.getElementById("verificationMessage").value.trim();
  button.disabled=true;button.textContent="Submitting...";
@@ -990,7 +990,7 @@ async async function submitVerificationRequest(){
  document.getElementById("verificationMessage").value="";alert("Your free verification request has been submitted.");await loadVerificationStatus();
 }
 
-async async function loadAdminVerificationRequests(){
+async function loadAdminVerificationRequests(){
  const list=document.getElementById("adminVerificationRequests");
  const {data,error}=await db.from("verification_requests").select("id,user_id,message,created_at,status").eq("status","pending").order("created_at",{ascending:true});
  if(error){list.textContent="Unable to load requests: "+error.message;return;}
@@ -1007,7 +1007,7 @@ async async function loadAdminVerificationRequests(){
  }
 }
 
-async async function reviewVerificationRequest(requestId,status){
+async function reviewVerificationRequest(requestId,status){
  if(currentUser?.id!=="ea3645fa-9e94-4f39-989b-62b1e849db25")return;
  if(!confirm("Are you sure you want to "+(status==="approved"?"approve":"reject")+" this request?"))return;
 
@@ -1029,7 +1029,7 @@ async async function reviewVerificationRequest(requestId,status){
  await loadAdminVerificationRequests();
 }
 
-async async function revokeVerification(userId){
+async function revokeVerification(userId){
  if(currentUser.id!=="ea3645fa-9e94-4f39-989b-62b1e849db25")return;
  if(!confirm("Remove this member's verified badge?"))return;
  const {error}=await db.from("verified_members").delete().eq("user_id",userId);
@@ -1037,7 +1037,7 @@ async async function revokeVerification(userId){
  alert("Verified badge removed.");await loadAdminVerificationRequests();
 }
 
-async async function showMyProfile(){
+async function showMyProfile(){
  await showProfile();
 }
 
@@ -1047,11 +1047,11 @@ function editProfile(){
  document.getElementById("profileMessage").textContent="";
 }
 
-async async function cancelEdit(){
+async function cancelEdit(){
  await showProfile();
 }
 
-async async function saveProfile(){
+async function saveProfile(){
  const message=document.getElementById("profileMessage");
 
  if(!currentUser){
@@ -1135,7 +1135,7 @@ async async function saveProfile(){
  document.getElementById("profileMessage").textContent="Your profile has been saved successfully! ❤️";
 }
 
-async async function logout(){
+async function logout(){
  stopVibeLocationWatch();
  closeVibeRoom();
  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null;}
@@ -1160,10 +1160,10 @@ async async function logout(){
  document.getElementById("profileMessage").textContent="";
 }
 
-async async function startPresence(){
+async function startPresence(){
  if(!currentUser)return;
 
- async async function updatePresence(){
+ async function updatePresence(){
   if(!currentUser)return;
   const {error}=await db.from("profiles")
    .update({last_seen_at:new Date().toISOString()})
@@ -1176,7 +1176,7 @@ async async function startPresence(){
  presenceTimer=setInterval(updatePresence,60000);
 }
 
-async async function getBlockedUserIds(){
+async function getBlockedUserIds(){
  if(!currentUser)return [];
  const {data,error}=await db.from("blocks")
   .select("blocker_id,blocked_id")
@@ -1187,7 +1187,7 @@ async async function getBlockedUserIds(){
  );
 }
 
-async async function blockPerson(personId,personName){
+async function blockPerson(personId,personName){
  if(!currentUser||!personId||personId===currentUser.id)return;
  if(!confirm("Block "+(personName||"this member")+"? They will no longer be able to like or message each other."))return;
  const {data:existing,error:checkError}=await db.from("blocks")
@@ -1204,7 +1204,7 @@ async async function blockPerson(personId,personName){
  else if(document.getElementById("navMatches").classList.contains("active"))await loadMatches();
 }
 
-async async function unblockPerson(personId,personName){
+async function unblockPerson(personId,personName){
  if(!currentUser||!personId)return;
  if(!confirm("Unblock "+(personName||"this member")+"?"))return;
  const {error}=await db.from("blocks").delete()
@@ -1213,7 +1213,7 @@ async async function unblockPerson(personId,personName){
  await loadBlockedMembers();
 }
 
-async async function loadBlockedMembers(){
+async function loadBlockedMembers(){
  const section=document.getElementById("blockedMembersSection");
  const list=document.getElementById("blockedMembersList");
  section.style.display="block";
@@ -1239,7 +1239,7 @@ async async function loadBlockedMembers(){
  }
 }
 
-async async function reportPerson(personId,personName){
+async function reportPerson(personId,personName){
  if(!currentUser||!personId||personId===currentUser.id)return;
  const reason=prompt("Why are you reporting "+(personName||"this member")+"? Please briefly explain.");
  if(reason===null)return;
@@ -1251,10 +1251,10 @@ async async function reportPerson(personId,personName){
  alert("Thank you. Your report has been submitted.");
 }
 
-async async function blockChatPartner(){
+async function blockChatPartner(){
  await blockPerson(currentChatPartnerId,currentChatPartnerName);
 }
-async async function reportChatPartner(){
+async function reportChatPartner(){
  await reportPerson(currentChatPartnerId,currentChatPartnerName);
 }
 
@@ -1280,7 +1280,7 @@ function showDiscover(){
  loadDiscover();
 }
 
-async async function loadDiscover(){
+async function loadDiscover(){
  const list=document.getElementById("discoverList");
 
  if(!currentUser){list.textContent="Please log in first.";return;}
@@ -1335,7 +1335,7 @@ function toggleDiscoverSearch(){
  button.setAttribute("aria-expanded",String(opening));
 }
 
-async async function renderDiscover(){
+async function renderDiscover(){
  const list=document.getElementById("discoverList");
  list.replaceChildren();
 
@@ -1505,7 +1505,7 @@ function undoDislike(){
  renderDiscover();
 }
 
-async async function likePerson(personId,button){
+async function likePerson(personId,button){
  if(!currentUser){alert("Please log in first.");return;}
 
  if(button){
@@ -1536,7 +1536,7 @@ async async function likePerson(personId,button){
  renderDiscover();
 }
 
-async async function loadLikes(){
+async function loadLikes(){
  showOnly("discoverCard");
  setActiveNav("navLikes");
  document.getElementById("filterPanel").style.display="none";
@@ -1621,7 +1621,7 @@ async async function loadLikes(){
  }
 }
 
-async async function loadMatches(){
+async function loadMatches(){
  showOnly("discoverCard");
  setActiveNav("navChats");
  document.getElementById("filterPanel").style.display="none";
@@ -1665,7 +1665,7 @@ async async function loadMatches(){
  }catch(error){list.textContent="Unable to load chats: "+error.message;}
 }
 
-async async function loadNotifications(){
+async function loadNotifications(){
  showOnly("notificationCard");
  setActiveNav("navDiscover");
 
@@ -1729,7 +1729,7 @@ async async function loadNotifications(){
  }
 }
 
-async async function openChat(matchId,personName,otherId){
+async function openChat(matchId,personName,otherId){
  currentMatchId=matchId;
  currentChatPartnerId=otherId;
  currentChatPartnerName=personName||"Vtriibe Member";
@@ -1763,7 +1763,7 @@ async async function openChat(matchId,personName,otherId){
  messageRefreshTimer=setInterval(loadMessages,5000);
 }
 
-async async function backToMatches(){
+async function backToMatches(){
  if(messageRefreshTimer){
   clearInterval(messageRefreshTimer);
   messageRefreshTimer=null;
@@ -1775,7 +1775,7 @@ async async function backToMatches(){
  await loadMatches();
 }
 
-async async function loadMessages(){
+async function loadMessages(){
  if(!currentUser||!currentMatchId||loadingMessages)return;
  if(currentChatPartnerId){
   try{
@@ -1846,7 +1846,7 @@ async async function loadMessages(){
  }
 }
 
-async async function sendMessage(){
+async function sendMessage(){
  const input=document.getElementById("chatInput");
  const content=input.value.trim();
 
@@ -1886,7 +1886,7 @@ async async function sendMessage(){
  }
 }
 
-async async function checkLogin(){
+async function checkLogin(){
  const {data}=await db.auth.getSession();
 
  if(data.session){
@@ -1903,7 +1903,7 @@ window.addEventListener("beforeinstallprompt",event=>{
  const installButton=document.getElementById("installAppBtn");
  if(installButton)installButton.style.display="block";
 });
-async async function installVtriibe(){
+async function installVtriibe(){
  if(vybeZingInstallPrompt){
   vybeZingInstallPrompt.prompt();
   await vybeZingInstallPrompt.userChoice;
