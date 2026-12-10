@@ -384,6 +384,13 @@ small{color:#81798d}
 .triibe-inner-tabs{display:flex;gap:8px;background:#eee8f5;padding:6px;border-radius:15px;margin:0 0 16px}
 .triibe-inner-tabs button{flex:1;border:0;border-radius:12px;padding:13px 6px;font-weight:800;background:transparent;color:#6d5c81}
 .triibe-inner-tabs button.active{background:#fff;color:#51218b;box-shadow:0 2px 8px #28104420}
+
+.whatsapp-chat-row{display:flex;align-items:center;gap:12px;padding:14px 12px;margin:8px 0;border-bottom:1px solid #eee7f4;border-radius:14px;background:#fff;cursor:pointer}
+.whatsapp-chat-row img,.whatsapp-chat-row .no-photo{width:54px;height:54px;min-width:54px;border-radius:50%;object-fit:cover}
+.whatsapp-chat-row .compact-like-info{flex:1;min-width:0}
+.whatsapp-chat-row .compact-like-info h3{margin:0 0 4px;font-size:16px}
+.whatsapp-chat-row .compact-like-info p{margin:0 0 8px;font-size:13px;color:#777}
+.whatsapp-chat-row button{width:auto;margin:0;padding:7px 12px;font-size:12px}
 </style>
 </head>
 
@@ -1672,20 +1679,12 @@ async function loadMatches(){
    +" • "+(person.location||"Location not added");
 
   const chatButton=document.createElement("button");
-  chatButton.textContent="Open Chat 💬";
-  chatButton.onclick=()=>openChat(match.id,person.full_name,otherId);
-  const safety=document.createElement("div");
-  const blockButton=document.createElement("button");
-  blockButton.className="light-button";
-  blockButton.textContent="🚫 Block";
-  blockButton.onclick=()=>blockPerson(otherId,person.full_name);
-  const reportButton=document.createElement("button");
-  reportButton.className="light-button";
-  reportButton.textContent="⚑ Report";
-  reportButton.onclick=()=>reportPerson(otherId,person.full_name);
-  safety.append(blockButton,reportButton);
-
-  info.append(name,details,chatButton,safety);
+  chatButton.className="light-button";
+  chatButton.textContent="Message";
+  chatButton.onclick=event=>{event.stopPropagation();openChat(match.id,person.full_name,otherId);};
+  info.append(name,details,chatButton);
+  card.classList.add("whatsapp-chat-row");
+  card.onclick=()=>openChat(match.id,person.full_name,otherId);
   card.appendChild(info);
   list.appendChild(card);
  }
