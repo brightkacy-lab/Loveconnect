@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LoveConnect</title>
+<title>VybeZing</title>
 <link rel="manifest" href="/Loveconnect/manifest.json">
 <meta name="theme-color" content="#e83e70">
 <link rel="icon" href="/Loveconnect/icons/loveconnect.svg" type="image/svg+xml">
@@ -187,7 +187,7 @@ small{color:#777}
 
 
 
-/* LOVEConnect mature purple redesign */
+/* VYBEZING mature purple redesign */
 :root{--lc-purple:#24104f;--lc-purple2:#432080;--lc-ink:#211b2d;--lc-muted:#746d7d}
 html{background:#f7f5fc}
 body{background:#f7f5fc;color:var(--lc-ink);font-family:Arial,Helvetica,sans-serif;padding-bottom:82px}
@@ -290,7 +290,7 @@ button{background:linear-gradient(135deg,#59458a,#302052)}
 .verified-badge{background:#e9f2ff;color:#1762a7}
 
 
-/* LOVEConnect visual refresh — cohesive mature violet UI */
+/* VYBEZING visual refresh — cohesive mature violet UI */
 :root{
  --lc-bg:#f5f2fa;--lc-surface:#fff;--lc-violet:#39245f;--lc-violet2:#594184;
  --lc-text:#241d31;--lc-muted:#776f84;--lc-line:#e9e3f1;--lc-soft:#eee9f5;
@@ -378,16 +378,16 @@ small{color:#81798d}
 <body>
 
 <header>
-<h1>LoveConnect</h1>
+<h1>VybeZing</h1>
 <p>Meet people. Make connections.</p>
-<button id="installAppBtn" class="light-button" style="display:none;max-width:230px;margin:12px auto 0" onclick="installLoveConnect()">⬇️ Install LoveConnect</button>
+<button id="installAppBtn" class="light-button" style="display:none;max-width:230px;margin:12px auto 0" onclick="installVybeZing()">⬇️ Install VybeZing</button>
 <p id="installHelp" style="display:none;font-size:12px;margin:8px 0 0">To install, open your browser menu and choose Install app or Add to Home screen.</p>
 </header>
 
 <main>
 
 <div class="card" id="authCard">
-<h2>Welcome to LoveConnect</h2>
+<h2>Welcome to VybeZing</h2>
 <p>Find genuine connections in Nigeria and around the world.</p>
 <h3>Create your account</h3>
 <input id="name" placeholder="Your full name">
@@ -467,7 +467,7 @@ style="display:none" alt="My profile picture">
 
 <!-- DISCOVER -->
 <div class="card" id="discoverCard">
-<div class="explore-tabs" aria-label="Explore LoveConnect">
+<div class="explore-tabs" aria-label="Explore VybeZing">
 <button id="exploreDiscover" class="active" onclick="setExploreTab('discover')">Singles</button>
 <button id="exploreRooms" onclick="setExploreTab('rooms')">Vibe Rooms</button>
 <button id="exploreNearby" onclick="setExploreTab('nearby')">Nearby</button>
@@ -644,7 +644,7 @@ async function saveDetectedVibeLocation(city,state,country){
  if(error){currentVibeLocation=old;throw error;}
  await ensureVibeRooms();
  document.getElementById("roomLocationLabel").textContent="📍 "+city+", "+state+", "+country;
- document.getElementById("vibeLocationHelp").textContent="You're seeing rooms for your current location. When you travel, LoveConnect can update these rooms after detecting your new city.";
+ document.getElementById("vibeLocationHelp").textContent="You're seeing rooms for your current location. When you travel, VybeZing can update these rooms after detecting your new city.";
  await loadVibeRooms();
 }
 
@@ -673,7 +673,7 @@ async function refreshVibeLocation(){
   catch(error){label.textContent="Location update failed: "+error.message;}
  },error=>{
   label.textContent=error.code===1
-   ?"Location permission was denied. Allow location access for LoveConnect in your browser settings, then try again."
+   ?"Location permission was denied. Allow location access for VybeZing in your browser settings, then try again."
    :"Could not get your GPS location. Check that your phone's Location setting is on and try again.";
  },{enableHighAccuracy:false,timeout:20000,maximumAge:60000});
 }
@@ -882,7 +882,7 @@ async function showProfile(){
  }
 
  if(data){
-  document.getElementById("viewName").textContent=data.full_name||"LoveConnect Member";
+  document.getElementById("viewName").textContent=data.full_name||"VybeZing Member";
   await loadVerificationStatus();
   document.getElementById("viewAge").textContent=data.age?data.age+" years old":"Age not added";
   document.getElementById("viewGender").textContent="Gender: "+(data.gender||"Not added");
@@ -967,7 +967,7 @@ async function loadAdminVerificationRequests(){
  for(const request of data){
   const {data:person}=await db.from("profiles").select("full_name,age,location").eq("id",request.user_id).maybeSingle();
   const item=document.createElement("div");item.className="verification-request";
-  const heading=document.createElement("strong");heading.textContent=person?.full_name||"LoveConnect Member";
+  const heading=document.createElement("strong");heading.textContent=person?.full_name||"VybeZing Member";
   const details=document.createElement("p");details.textContent=(person?.age?person.age+" years old":"Age not listed")+" • "+(person?.location||"Location not listed");
   const note=document.createElement("p");note.textContent=request.message||"No additional message.";
   const approve=document.createElement("button");approve.textContent="✓ Approve";approve.onclick=()=>reviewVerificationRequest(request.id,"approved");
@@ -1198,7 +1198,7 @@ async function loadBlockedMembers(){
   const row=document.createElement("div");
   row.className="compact-like";
   const name=document.createElement("strong");
-  name.textContent=person?.full_name||"LoveConnect Member";
+  name.textContent=person?.full_name||"VybeZing Member";
   const button=document.createElement("button");
   button.className="light-button";
   button.textContent="Unblock";
@@ -1333,7 +1333,7 @@ async function renderDiscover(){
 
  const name=document.createElement("h2");
  name.className="discover-name";
- name.textContent=person.full_name||"LoveConnect Member";
+ name.textContent=person.full_name||"VybeZing Member";
  if(verifiedPerson){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓ Verified";name.appendChild(badge);}
 
  const details=document.createElement("p");
@@ -1563,7 +1563,7 @@ async function loadLikes(){
   info.className="compact-like-info";
 
   const name=document.createElement("h3");
-  name.textContent=person.full_name||"LoveConnect Member";
+  name.textContent=person.full_name||"VybeZing Member";
   const {data:verifiedPerson}=await db.from("verified_members").select("user_id").eq("user_id",person.id).maybeSingle();
   if(verifiedPerson){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓ Verified";name.appendChild(badge);}
 
@@ -1646,7 +1646,7 @@ async function loadMatches(){
   info.className="compact-like-info";
 
   const name=document.createElement("h3");
-  name.textContent="💕 "+(person.full_name||"LoveConnect Member");
+  name.textContent="💕 "+(person.full_name||"VybeZing Member");
   const {data:verifiedPerson}=await db.from("verified_members").select("user_id").eq("user_id",otherId).maybeSingle();
   if(verifiedPerson){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓ Verified";name.appendChild(badge);}
   if(currentUser.id==="ea3645fa-9e94-4f39-989b-62b1e849db25"){
@@ -1744,7 +1744,7 @@ async function loadNotifications(){
 async function openChat(matchId,personName,otherId){
  currentMatchId=matchId;
  currentChatPartnerId=otherId;
- currentChatPartnerName=personName||"LoveConnect Member";
+ currentChatPartnerName=personName||"VybeZing Member";
  lastMessagesSnapshot="";
  let blockedIds;
  try{blockedIds=await getBlockedUserIds();}
@@ -1908,18 +1908,18 @@ async function checkLogin(){
  }
 }
 
-let loveConnectInstallPrompt=null;
+let vybeZingInstallPrompt=null;
 window.addEventListener("beforeinstallprompt",event=>{
  event.preventDefault();
- loveConnectInstallPrompt=event;
+ vybeZingInstallPrompt=event;
  const installButton=document.getElementById("installAppBtn");
  if(installButton)installButton.style.display="block";
 });
-async function installLoveConnect(){
- if(loveConnectInstallPrompt){
-  loveConnectInstallPrompt.prompt();
-  await loveConnectInstallPrompt.userChoice;
-  loveConnectInstallPrompt=null;
+async function installVybeZing(){
+ if(vybeZingInstallPrompt){
+  vybeZingInstallPrompt.prompt();
+  await vybeZingInstallPrompt.userChoice;
+  vybeZingInstallPrompt=null;
   document.getElementById("installAppBtn").style.display="none";
  }else{
   document.getElementById("installHelp").style.display="block";
