@@ -470,6 +470,8 @@ small{color:#81798d}
 .vtriibe-like-skip{color:#24202a}
 .vtriibe-like-heart{color:#17131b}
 @media(min-width:600px){#discoverList.vtriibe-likes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.vtriibe-like-info h3{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.vtriibe-name-verified{margin-left:0!important;padding:2px 5px!important;font-size:11px!important;line-height:1!important;vertical-align:baseline!important}
 </style>
 </head>
 
@@ -1569,7 +1571,7 @@ async function loadLikes(){
   const info=document.createElement("div");info.className="vtriibe-like-info";
   const name=document.createElement("h3");name.textContent=person.full_name||"Vtriibe Member";
   const {data:verified}=await db.from("verified_members").select("user_id").eq("user_id",person.id).maybeSingle();
-  if(verified){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓";name.appendChild(badge);}
+  if(verified){const badge=document.createElement("span");badge.className="verified-badge vtriibe-name-verified";badge.textContent="✓";name.appendChild(badge);}
   const details=document.createElement("p");details.textContent=(person.age?person.age+" years old":"Age not added")+" · "+(person.location||"Location not added");
   info.append(name,details);card.appendChild(info);
   const actions=document.createElement("div");actions.className="vtriibe-like-actions";
