@@ -472,6 +472,11 @@ small{color:#81798d}
 @media(min-width:600px){#discoverList.vtriibe-likes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .vtriibe-like-info h3{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.vtriibe-name-verified{margin-left:0!important;padding:2px 5px!important;font-size:11px!important;line-height:1!important;vertical-align:baseline!important}
+
+.vtriibe-likes-tabs button{appearance:none;background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 0;color:#777;font-weight:600;font-size:inherit;cursor:pointer;flex:0 0 auto}
+.vtriibe-likes-tabs button.active{color:#17131b;border-bottom-color:#17131b}
+.vtriibe-likes-empty{grid-column:1/-1;padding:24px 16px;text-align:center;color:#777;font-size:16px;line-height:1.5;background:#f8f6fa;border-radius:16px}
+.vtriibe-likes-count-note{grid-column:1/-1;color:#777;font-size:14px;margin:0 0 4px;padding:0 2px}
 </style>
 </head>
 
@@ -1540,45 +1545,50 @@ async function likePerson(personId,button){
  renderDiscover();
 }
 
-async function loadLikes(){
- showOnly("discoverCard");
- setActiveNav("navLikes");
+async function loadLikes(selectedTab="All likes"){
+ showOnly("discoverCard");setActiveNav("navLikes");
  document.getElementById("filterPanel").style.display="none";
  document.getElementById("undoArea").style.display="none";
  const list=document.getElementById("discoverList");
  if(!currentUser){list.textContent="Please log in first.";return;}
- list.innerHTML='<p class="empty">Loading your likes...</p>';
- let blockedIds;
- try{blockedIds=await getBlockedUserIds();}
- catch(e){list.textContent="Unable to check blocked members: "+e.message;return;}
- const {data,error}=await db.from("likes").select("liker_id").eq("liked_id",currentUser.id);
- if(error){list.textContent="Likes could not load: "+error.message;return;}
- const hiddenKey="vtriibe_hidden_likes_"+currentUser.id;
- let hiddenIds=[];try{hiddenIds=JSON.parse(localStorage.getItem(hiddenKey)||"[]");}catch(e){}
- const uniqueIds=[...new Set((data||[]).map(x=>x.liker_id))].filter(id=>!blockedIds.includes(id)&&!hiddenIds.includes(id));
- list.replaceChildren();
- list.classList.add("vtriibe-likes-grid");
- const intro=document.createElement("section");intro.className="vtriibe-likes-intro";
- intro.innerHTML='<h2>Your likes list</h2><p>The faster you like them back, the higher your chance of chatting and dating!</p><div class="vtriibe-likes-tabs"><span class="active">All likes</span><span>New likes</span><span>Online</span><span>Near you</span></div>';
- list.appendChild(intro);
- if(!uniqueIds.length){list.innerHTML='<p class="empty">Nobody has liked you yet. ❤️</p>';return;}
- for(const personId of uniqueIds){
-  const {data:person,error:profileError}=await db.from("profiles").select("id,full_name,age,location,avatar_url").eq("id",personId).maybeSingle();
-  if(profileError||!person)continue;
+ list.classList.add("vtriibe-likes-grid");list.innerHTML='<p class="empty">Loading your likes...</p>';
+ let blockedIds=[];try{blockedIds=await getBlockedUserIds();}catch(e){list.textContent="We couldn’t load your likes right now. Please try again.";return;}
+ const {data:likes,error}=await db.from("likes").select("liker_id,created_at").eq("liked_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){list.textContent="We couldn’t load your likes right now. Please try again.";return;}
+ const hiddenKey="vtriibe_hidden_likes_"+currentUser.id;let hiddenIds=[];try{hiddenIds=JSON.parse(localStorage.getItem(hiddenKey)||"[]");}catch(e){}
+ const ids=[...new Set((likes||[]).map(x=>x.liker_id))].filter(id=>!blockedIds.includes(id)&&!hiddenIds.includes(id));
+ const {data:me}=await db.from("profiles").select("location").eq("id",currentUser.id).maybeSingle();
+ const myLocation=(me?.location||"").trim().toLowerCase();const profiles=[];
+ for(const id of ids){const {data:p}=await db.from("profiles").select("id,full_name,age,location,avatar_url,last_seen_at").eq("id",id).maybeSingle();if(p)profiles.push(p);}
+ const now=Date.now();let shown=profiles.filter(p=>{
+  if(selectedTab==="New likes"){const row=(likes||[]).find(x=>x.liker_id===p.id);return row?.created_at&&(now-new Date(row.created_at).getTime())<=86400000;}
+  if(selectedTab==="Online")return p.last_seen_at&&(now-new Date(p.last_seen_at).getTime())<120000;
+  if(selectedTab==="Near you")return !!myLocation&&(p.location||"").trim().toLowerCase()===myLocation;
+  return true;
+ });
+ list.replaceChildren();const intro=document.createElement("section");intro.className="vtriibe-likes-intro";
+ intro.innerHTML='<h2>Your likes list</h2><p>The faster you like them back, the higher your chance of chatting and dating!</p>';
+ const tabs=document.createElement("div");tabs.className="vtriibe-likes-tabs";
+ ["All likes","New likes","Online","Near you"].forEach(tab=>{const button=document.createElement("button");button.type="button";button.textContent=tab;button.className=tab===selectedTab?"active":"";button.onclick=()=>loadLikes(tab);tabs.appendChild(button);});
+ intro.appendChild(tabs);list.appendChild(intro);
+ if(!shown.length){const empty=document.createElement("div");empty.className="vtriibe-likes-empty";
+ const messages={"All likes":"No likes just yet. When someone likes you, they’ll appear here. ❤️","New likes":"No new likes just yet. Check back soon.","Online":"No one is online right now. We’ll be here when they are.","Near you":myLocation?"No likes nearby at the moment.":"Add your location to discover likes near you."};
+ empty.textContent=messages[selectedTab]||messages["All likes"];list.appendChild(empty);return;}
+ const count=shown.length;const note=document.createElement("p");note.className="vtriibe-likes-count-note";note.textContent=selectedTab==="All likes"?(count===1?"You have 1 like. Someone is interested in you. ❤️":"You have "+count+" likes. See who’s interested in you. ❤️"):"Showing "+count+(count===1?" person":" people")+".";
+ list.appendChild(note);
+ for(const person of shown){
   const card=document.createElement("article");card.className="vtriibe-like-card";
   if(person.avatar_url){const photo=document.createElement("img");photo.className="vtriibe-like-photo";photo.src=person.avatar_url;photo.alt=(person.full_name||"Member")+" profile photo";card.appendChild(photo);}
   else{const photo=document.createElement("div");photo.className="vtriibe-like-photo vtriibe-like-no-photo";photo.textContent="❤️";card.appendChild(photo);}
-  const info=document.createElement("div");info.className="vtriibe-like-info";
-  const name=document.createElement("h3");name.textContent=person.full_name||"Vtriibe Member";
+  const info=document.createElement("div");info.className="vtriibe-like-info";const name=document.createElement("h3");name.textContent=person.full_name||"Vtriibe Member";
   const {data:verified}=await db.from("verified_members").select("user_id").eq("user_id",person.id).maybeSingle();
   if(verified){const badge=document.createElement("span");badge.className="verified-badge vtriibe-name-verified";badge.textContent="✓";name.appendChild(badge);}
-  const details=document.createElement("p");details.textContent=(person.age?person.age+" years old":"Age not added")+" · "+(person.location||"Location not added");
-  info.append(name,details);card.appendChild(info);
+  const details=document.createElement("p");details.textContent=(person.age?person.age+" years old":"Age not added")+" · "+(person.location||"Location not added");info.append(name,details);card.appendChild(info);
   const actions=document.createElement("div");actions.className="vtriibe-like-actions";
   const skip=document.createElement("button");skip.type="button";skip.className="vtriibe-like-skip";skip.textContent="×";skip.setAttribute("aria-label","Hide this like");
-  skip.onclick=()=>{let hidden=[];try{hidden=JSON.parse(localStorage.getItem(hiddenKey)||"[]");}catch(e){}hidden.push(personId);localStorage.setItem(hiddenKey,JSON.stringify([...new Set(hidden)]));card.remove();if(!list.querySelector(".vtriibe-like-card"))list.innerHTML='<p class="empty">No more likes to show. ❤️</p>';};
+  skip.onclick=()=>{let hidden=[];try{hidden=JSON.parse(localStorage.getItem(hiddenKey)||"[]");}catch(e){}hidden.push(person.id);localStorage.setItem(hiddenKey,JSON.stringify([...new Set(hidden)]));card.remove();};
   const heart=document.createElement("button");heart.type="button";heart.className="vtriibe-like-heart";heart.textContent="♥";heart.setAttribute("aria-label","Like back");
-  heart.onclick=async()=>{heart.disabled=true;heart.textContent="…";await likePerson(personId,heart);if(!heart.disabled){card.remove();}else{heart.disabled=false;heart.textContent="♥";}};
+  heart.onclick=async()=>{heart.disabled=true;heart.textContent="…";await likePerson(person.id,heart);if(!heart.disabled)card.remove();else{heart.disabled=false;heart.textContent="♥";}};
   actions.append(skip,heart);card.appendChild(actions);list.appendChild(card);
  }
 }
