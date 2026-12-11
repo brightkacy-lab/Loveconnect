@@ -1593,7 +1593,8 @@ function getChatFavourites(){try{return JSON.parse(localStorage.getItem(chatFavo
 function toggleChatFavourite(id){const fav=getChatFavourites();const next=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];localStorage.setItem(chatFavouriteKey(),JSON.stringify(next));renderChatDirectory();}
 function renderChatDirectory(){
  const list=document.getElementById("chatDirectoryList");if(!list)return;
- const activity=document.getElementById("chatActivityStatus");if(activity){const onlineCount=chatDirectoryCache.filter(x=>x.person?.last_seen_at&&((Date.now()-new Date(x.person.last_seen_at).getTime())<120000)).length;activity.textContent=onlineCount+" online";activity.title=onlineCount+" chat contact(s) active in the last 2 minutes";}\n const sort=document.getElementById("chatSort")?.value||"recent";const fav=getChatFavourites();
+ const activity=document.getElementById("chatActivityStatus");if(activity){const onlineCount=chatDirectoryCache.filter(x=>x.person?.last_seen_at&&((Date.now()-new Date(x.person.last_seen_at).getTime())<120000)).length;activity.textContent=onlineCount+" online";activity.title=onlineCount+" chat contact(s) active in the last 2 minutes";}
+ const sort=document.getElementById("chatSort")?.value||"recent";const fav=getChatFavourites();
  let items=[...chatDirectoryCache];
  if(sort==="name")items.sort((a,b)=>(a.person.full_name||"").localeCompare(b.person.full_name||""));
  else if(sort==="favorites")items=items.filter(x=>fav.includes(x.otherId));
