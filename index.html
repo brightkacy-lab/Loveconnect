@@ -434,6 +434,42 @@ small{color:#81798d}
 .vtriibe-chat-header{display:flex;align-items:center;justify-content:space-between}.vtriibe-chat-header h2{margin:4px 0 18px;font-size:27px}
 .vtriibe-chat-actions{display:flex;align-items:center;gap:16px}.chat-activity{font-size:30px;color:#6b6372}.chat-bell{position:relative;border:0;background:transparent;font-size:25px;width:42px;padding:4px}.chat-bell span{display:none;position:absolute;right:5px;top:3px;width:9px;height:9px;border-radius:50%;background:#d71942}
 .chat-strip-title,.chat-messages-heading h3{font-size:16px;margin:10px 0 14px}.chat-people-strip{display:flex;gap:14px;overflow-x:auto;padding:2px 0 18px;min-height:96px}.chat-person-chip{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:64px;font-size:12px;color:#282331}.chat-person-chip img,.chat-person-placeholder{width:62px;height:62px;border-radius:50%;object-fit:cover;background:#eee8f5;display:grid;place-items:center;font-size:25px}.chat-messages-heading{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.chat-messages-heading label{font-size:13px;color:#555;display:flex;align-items:center;gap:6px}.chat-messages-heading select{border:0;background:#f4f0f7;border-radius:8px;padding:7px;color:#443450}.chat-favourite{border:0!important;background:transparent!important;color:#777!important;font-size:24px!important;width:34px!important;padding:3px!important;margin:0!important;flex-shrink:0}
+
+
+#discoverList.vtriibe-likes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;padding:8px 0 24px}
+.vtriibe-like-card{overflow:hidden;border:1px solid #e7e3eb;border-radius:20px;background:#fff;box-shadow:0 3px 12px rgba(25,15,35,.06);min-width:0}
+.vtriibe-like-photo{display:block;width:100%;height:clamp(190px,52vw,310px);object-fit:cover;background:#eee9f5}
+.vtriibe-like-no-photo{display:flex;align-items:center;justify-content:center;font-size:54px;color:#655080}
+.vtriibe-like-info{padding:10px 12px 12px}
+.vtriibe-like-info h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}
+.vtriibe-like-info p{font-size:12px;color:#777;margin:0}
+.vtriibe-like-actions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #eee}
+.vtriibe-like-actions button{height:54px;border:0;border-radius:0;background:#fff;font-size:34px;line-height:1;cursor:pointer}
+.vtriibe-like-actions button+button{border-left:1px solid #eee}
+.vtriibe-like-skip{color:#24202a}
+.vtriibe-like-heart{color:#6d3db2}
+@media(min-width:600px){#discoverList.vtriibe-likes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+#discoverList.vtriibe-likes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;padding:8px 0 24px}
+.vtriibe-likes-intro{grid-column:1/-1;padding:18px 0 0}
+.vtriibe-likes-intro h2{font-size:28px;margin:12px 0 24px;color:#18151d}
+.vtriibe-likes-intro p{font-size:17px;line-height:1.45;color:#777;margin:0 0 28px}
+.vtriibe-likes-tabs{display:flex;gap:28px;overflow-x:auto;white-space:nowrap;border-bottom:2px solid #ddd;margin:0 -8px 18px;padding:0 8px}
+.vtriibe-likes-tabs span{padding:12px 0;color:#777;font-weight:600}
+.vtriibe-likes-tabs span.active{color:#17131b;border-bottom:3px solid #17131b}
+.vtriibe-like-card{overflow:hidden;border:1px solid #e7e3eb;border-radius:20px;background:#fff;box-shadow:none;min-width:0}
+.vtriibe-like-photo{display:block;width:100%;height:clamp(210px,58vw,340px);object-fit:cover;background:#eee9f5}
+.vtriibe-like-no-photo{display:flex;align-items:center;justify-content:center;font-size:54px;color:#655080}
+.vtriibe-like-info{padding:10px 12px 12px}
+.vtriibe-like-info h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}
+.vtriibe-like-info p{font-size:12px;color:#777;margin:0}
+.vtriibe-like-actions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #eee}
+.vtriibe-like-actions button{height:54px;border:0;border-radius:0;background:#fff;font-size:34px;line-height:1;cursor:pointer}
+.vtriibe-like-actions button+button{border-left:1px solid #eee}
+.vtriibe-like-skip{color:#24202a}
+.vtriibe-like-heart{color:#17131b}
+@media(min-width:600px){#discoverList.vtriibe-likes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 
@@ -1520,6 +1556,9 @@ async function loadLikes(){
  const uniqueIds=[...new Set((data||[]).map(x=>x.liker_id))].filter(id=>!blockedIds.includes(id)&&!hiddenIds.includes(id));
  list.replaceChildren();
  list.classList.add("vtriibe-likes-grid");
+ const intro=document.createElement("section");intro.className="vtriibe-likes-intro";
+ intro.innerHTML='<h2>Your likes list</h2><p>The faster you like them back, the higher your chance of chatting and dating!</p><div class="vtriibe-likes-tabs"><span class="active">All likes</span><span>New likes</span><span>Online</span><span>Near you</span></div>';
+ list.appendChild(intro);
  if(!uniqueIds.length){list.innerHTML='<p class="empty">Nobody has liked you yet. ❤️</p>';return;}
  for(const personId of uniqueIds){
   const {data:person,error:profileError}=await db.from("profiles").select("id,full_name,age,location,avatar_url").eq("id",personId).maybeSingle();
@@ -1885,18 +1924,4 @@ checkLogin();
 .chat-likes-count{position:absolute;right:-5px;bottom:-2px;background:#b51d3b;color:#fff;border:2px solid #fff;border-radius:20px;padding:1px 6px;font-size:11px;line-height:18px}
 .chat-likes-chip .chat-likes-avatar{box-shadow:0 0 0 2px #fff,0 0 0 4px #b51d3b}
 </style>
-\n<style>
-#discoverList.vtriibe-likes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;padding:8px 0 24px}
-.vtriibe-like-card{overflow:hidden;border:1px solid #e7e3eb;border-radius:20px;background:#fff;box-shadow:0 3px 12px rgba(25,15,35,.06);min-width:0}
-.vtriibe-like-photo{display:block;width:100%;height:clamp(190px,52vw,310px);object-fit:cover;background:#eee9f5}
-.vtriibe-like-no-photo{display:flex;align-items:center;justify-content:center;font-size:54px;color:#655080}
-.vtriibe-like-info{padding:10px 12px 12px}
-.vtriibe-like-info h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}
-.vtriibe-like-info p{font-size:12px;color:#777;margin:0}
-.vtriibe-like-actions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #eee}
-.vtriibe-like-actions button{height:54px;border:0;border-radius:0;background:#fff;font-size:34px;line-height:1;cursor:pointer}
-.vtriibe-like-actions button+button{border-left:1px solid #eee}
-.vtriibe-like-skip{color:#24202a}
-.vtriibe-like-heart{color:#6d3db2}
-@media(min-width:600px){#discoverList.vtriibe-likes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
+\n
